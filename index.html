@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subrata | 3D Architect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-nano: #08080a;
+            --banana-neon: #FFE135; 
+            --text-bright: #ffffff;
+            --text-dim: #a1a1aa;
+            --grid-line: rgba(255, 255, 255, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg-nano); 
+            color: var(--text-bright); 
+            font-family: 'Inter', sans-serif; 
+            min-height: 100vh;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        /* =========================================
+           1. RIGHT CORNER: ANIMATED 3D LOGO BUTTON
+           ========================================= */
+        .hud-container {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .hud-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            color: var(--banana-neon);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* The Mini Spinning Cube Logo */
+        .logo-cube-scene {
+            width: 40px; height: 40px;
+            perspective: 600px;
+        }
+        .logo-cube {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spinCube 6s infinite linear;
+        }
+        .logo-face {
+            position: absolute;
+            width: 40px; height: 40px;
+            border: 2px solid var(--banana-neon);
+            background: rgba(255, 225, 53, 0.1);
+            box-shadow: inset 0 0 10px rgba(255, 225, 53, 0.3);
+        }
+        .logo-face.front  { transform: translateZ(20px); }
+        .logo-face.back   { transform: rotateY(180deg) translateZ(20px); }
+        .logo-face.right  { transform: rotateY(90deg) translateZ(20px); }
+        .logo-face.left   { transform: rotateY(-90deg) translateZ(20px); }
+        .logo-face.top    { transform: rotateX(90deg) translateZ(20px); }
+        .logo-face.bottom { transform: rotateX(-90deg) translateZ(20px); }
+
+        @keyframes spinCube {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .hud-container:hover .logo-face {
+            background: var(--banana-neon);
+            box-shadow: 0 0 20px var(--banana-neon);
+        }
+
+        /* =========================================
+           2. THE FULLSCREEN 3D CARD VAULT
+           ========================================= */
+        .vault-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 10, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            perspective: 1200px; /* Crucial for 3D depth */
+        }
+
+        .vault-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 40px; left: 40px;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #fff;
+            background: transparent;
+            border: 1px solid #fff;
+            padding: 10px 20px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .close-btn:hover { background: #fff; color: #000; }
+
+        /* The Grid holding the cards */
+        .card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            max-width: 1200px;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+        }
+
+        /* --- BASE CARD STYLES --- */
+        .card-link { text-decoration: none; display: block; }
+        
+        .card-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            background: rgba(20, 20, 25, 0.6);
+            border: 1px solid var(--card-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+        }
+
+        .card-3d::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, transparent 50%, var(--card-color) 150%);
+            opacity: 0.2;
+        }
+
+        .card-3d:hover {
+            transform: translateY(-15px) rotateX(10deg) rotateY(-10deg) translateZ(50px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9), 0 0 30px var(--card-color);
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #fff;
+            font-size: 1.2rem;
+            transform: translateZ(30px); /* Makes text pop out */
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            color: var(--card-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transform: translateZ(20px);
+            margin-bottom: 5px;
+        }
+
+        /* --- THE 3 SHAPES --- */
+        
+        /* 1. Vertical Card (Tall) */
+        .shape-vertical {
+            width: 220px; height: 340px;
+            border-radius: 12px;
+        }
+
+        /* 2. Square Card */
+        .shape-square {
+            width: 260px; height: 260px;
+            border-radius: 20px;
+        }
+
+        /* 3. True 3D Cube Card */
+        .shape-cube-container {
+            width: 200px; height: 200px;
+            perspective: 800px;
+        }
+        .shape-cube {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: slowRotate 15s infinite linear;
+            transition: 0.5s;
+        }
+        .shape-cube-container:hover .shape-cube {
+            animation-play-state: paused;
+            transform: scale(1.1) rotateX(15deg) rotateY(-15deg);
+        }
+        .cube-panel {
+            position: absolute;
+            width: 200px; height: 200px;
+            background: rgba(10, 10, 15, 0.9);
+            border: 2px solid var(--card-color);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 15px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+        }
+        .cube-panel.front  { transform: translateZ(100px); }
+        .cube-panel.back   { transform: rotateY(180deg) translateZ(100px); }
+        .cube-panel.right  { transform: rotateY(90deg) translateZ(100px); }
+        .cube-panel.left   { transform: rotateY(-90deg) translateZ(100px); }
+        .cube-panel.top    { transform: rotateX(90deg) translateZ(100px); }
+        .cube-panel.bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        @keyframes slowRotate {
+            0% { transform: rotateX(-20deg) rotateY(0deg); }
+            100% { transform: rotateX(-20deg) rotateY(360deg); }
+        }
+
+
+        /* =========================================
+           3. MAIN PROFILE CONTENT (LEFT SIDE)
+           ========================================= */
+        .content-core {
+            max-width: 900px;
+            padding: 80px 10%;
+            z-index: 1;
+        }
+        .status-tag {
+            display: inline-block; font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.75rem; color: #000; background: var(--banana-neon);
+            padding: 4px 12px; font-weight: 700; margin-bottom: 30px; text-transform: uppercase;
+        }
+        h1 { font-family: 'Space Grotesk', sans-serif; font-size: 4rem; line-height: 1; margin-bottom: 15px; }
+        h1 span { color: var(--banana-neon); }
+        .role-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--text-dim); margin-bottom: 30px; }
+        .profile-desc { font-size: 1.1rem; color: var(--text-dim); line-height: 1.8; max-width: 700px; margin-bottom: 50px; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. RIGHT CORNER ANIMATED LOGO -->
+    <div class="hud-container" onclick="openVault()">
+        <div class="hud-text">Explore Builds</div>
+        <div class="logo-cube-scene">
+            <div class="logo-cube">
+                <div class="logo-face front"></div>
+                <div class="logo-face back"></div>
+                <div class="logo-face right"></div>
+                <div class="logo-face left"></div>
+                <div class="logo-face top"></div>
+                <div class="logo-face bottom"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. THE 3D CARD VAULT OVERLAY -->
+    <div class="vault-overlay" id="vaultOverlay">
+        <button class="close-btn" onclick="closeVault()">Close Vault X</button>
+        
+        <div class="card-grid">
+            
+            <!-- CARD 1: VERTICAL (Color: Cyan) -->
+            <a href="business-websites/websit-salon.html" class="card-link" style="--card-color: #00f3ff;">
+                <div class="card-3d shape-vertical">
+                    <div class="card-tag">Business System</div>
+                    <div class="card-title">Neela'z Makeup Studio</div>
+                </div>
+            </a>
+
+            <!-- CARD 2: SQUARE (Color: Magenta) -->
+            <a href="analytics-dashboards/cricket-dashboard.html" class="card-link" style="--card-color: #ff00ff;">
+                <div class="card-3d shape-square">
+                    <div class="card-tag">Analytics Base</div>
+                    <div class="card-title">Cricket Performance Dashboard</div>
+                </div>
+            </a>
+
+            <!-- CARD 3: THE SPINNING CUBE (Color: Banana Yellow) -->
+            <a href="3d-layouts/cubepro-nou.html" class="card-link" style="--card-color: #FFE135;">
+                <div class="shape-cube-container">
+                    <div class="shape-cube">
+                        <div class="cube-panel front"><div class="card-tag">3D Component</div><div class="card-title">Multi-Vault Node</div></div>
+                        <div class="cube-panel back"><div class="card-tag">3D Component</div><div class="card-title">Multi-Vault Node</div></div>
+                        <div class="cube-panel right"></div>
+                        <div class="cube-panel left"></div>
+                        <div class="cube-panel top"></div>
+                        <div class="cube-panel bottom"></div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- CARD 4: VERTICAL (Color: Neon Green) -->
+            <a href="business-websites/nano-pro.html" class="card-link" style="--card-color: #00ff66;">
+                <div class="card-3d shape-vertical">
+                    <div class="card-tag">Ecosystem Map</div>
+                    <div class="card-title">Expert Core Grid</div>
+                </div>
+            </a>
+
+            <!-- CARD 5: SQUARE (Color: Sunset Orange) -->
+            <a href="social-reels/apple-lo.html" class="card-link" style="--card-color: #ff6600;">
+                <div class="card-3d shape-square">
+                    <div class="card-tag">Social Media</div>
+                    <div class="card-title">Apple Video Reel</div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- 3. MAIN PROFILE CONTENT -->
+    <main class="content-core">
+        <div class="status-tag">System Online</div>
+        
+        <h1>Subrata <span>Mondal</span></h1>
+        <div class="role-title">Full-Stack System Architect & Developer</div>
+        
+        <p class="profile-desc">
+            I specialize in engineering high-performance automated digital systems, advanced 3D interface architectures, and custom database analytic dashboards. Click the spinning cube in the top right to access my 3D project vault.
+        </p>
+    </main>
+
+    <script>
+        // Logic to open and close the 3D Vault
+        const vault = document.getElementById('vaultOverlay');
+        
+        function openVault() {
+            vault.classList.add('active');
+        }
+        
+        function closeVault() {
+            vault.classList.remove('active');
+        }
+
+        // Allow closing the vault by clicking the dark background area
+        vault.addEventListener('click', function(e) {
+            if(e.target === vault || e.target.classList.contains('card-grid')) {
+                closeVault();
+            }
+        });
+    </script>
+</body>
+</html>
